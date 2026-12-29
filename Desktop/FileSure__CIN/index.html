@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileSure | Bulk CIN &amp; LLPIN Validator</title>
+  <meta
+    name="description"
+    content="Enterprise-grade bulk Corporate Identification Number (CIN) and LLPIN format validator for Indian CAs, company secretaries, lawyers, and compliance teams."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">FileSure</span>
+            <span class="brand-badge">Compliance Suite</span>
+          </div>
+          <p class="brand-subtitle">Bulk CIN &amp; LLPIN Format Validator</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="status-pill" title="Runs 100% locally in your browser with no external API calls">
+          <span class="status-dot" aria-hidden="true"></span>
+          Client-Side Format Engine
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="notice-banner" aria-label="Validation scope notice">
+      <svg class="notice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
+      </svg>
+      <p>
+        <strong>Format &amp; Structure Verification Only:</strong> This tool validates 21-character CINs and <code>AAA-1234</code> LLPINs against published MCA structural rules. Format validity does <strong>not</strong> confirm active registration or MCA Master Data existence. Always verify live entity status on
+        <a href="https://www.mca.gov.in" target="_blank" rel="noopener noreferrer">mca.gov.in</a>.
+      </p>
+    </section>
+
+    <section class="card upload-section" aria-labelledby="upload-heading">
+      <div class="card-header">
+        <div>
+          <h1 id="upload-heading" class="card-title">Upload File</h1>
+          <p class="card-description">
+            Extract CINs and LLPINs locally in your browser. Files are never uploaded to any external server.
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="drop-zone"
+        class="drop-zone"
+        role="region"
+        aria-label="File upload dropzone"
+        tabindex="0"
+      >
+        <input
+          type="file"
+          id="file-input"
+          class="sr-only"
+          accept=".csv,.xlsx,.xls,.txt"
+        />
+        <div class="drop-zone-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <p class="drop-zone-title">
+          Drop your file here or
+          <button type="button" id="browse-files-btn" class="browse-link">browse files</button>
+        </p>
+        <p class="drop-zone-meta">
+          Supported formats: <strong>CSV</strong> (.csv), <strong>Excel</strong> (.xlsx, .xls), <strong>TXT</strong> (.txt) &bull; Maximum file size: <strong>10 MB</strong>
+        </p>
+      </div>
+
+      <div id="file-info-bar" class="file-info-bar" hidden>
+        <div class="file-info-details">
+          <div class="file-badge-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </div>
+          <div>
+            <div class="file-name-row">
+              <span id="selected-file-name" class="file-name"></span>
+              <span id="selected-file-size" class="meta-chip"></span>
+            </div>
+            <p id="extracted-count-text" class="file-extract-meta"></p>
+          </div>
+        </div>
+
+        <div class="file-info-actions">
+          <button type="button" id="remove-file-btn" class="btn btn-ghost">
+            Remove File
+          </button>
+          <button type="button" id="validate-file-btn" class="btn btn-primary" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            Validate All
+          </button>
+        </div>
+      </div>
+
+      <div id="upload-error-banner" class="inline-alert inline-alert-error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+        <span id="upload-error-text"></span>
+      </div>
+    </section>
+
+    <section class="card input-section" aria-labelledby="input-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="input-heading" class="card-title">Bulk Identifier Input</h2>
+          <p class="card-description">
+            Paste one CIN or LLPIN per line. Harmless whitespace and lowercase letters are normalized while preserving your original input.
+          </p>
+        </div>
+        <div class="input-header-actions">
+          <span id="line-count-badge" class="meta-chip" aria-live="polite">0 lines</span>
+          <button type="button" id="load-sample-btn" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            Load Sample Data
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div class="textarea-wrapper">
+        <label for="identifier-input" class="sr-only">Enter CIN or LLPIN identifiers, one per line</label>
+        <textarea
+          id="identifier-input"
+          class="identifier-textarea"
+          rows="7"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste CINs or LLPINs, one per line, e.g.:&#10;L17110MH1973PLC019786&#10;U51109KA2012PTC066107&#10;AAB-4343"
+        ></textarea>
+      </div>
+
+      <div id="input-error-banner" class="inline-alert inline-alert-error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+        <span id="input-error-text"></span>
+      </div>
+
+      <div class="input-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" id="dedupe-checkbox" />
+          <span>Remove duplicate identifiers automatically</span>
+        </label>
+
+        <div class="validate-actions">
+          <span id="processing-indicator" class="processing-text" hidden>Validating...</span>
+          <button type="button" id="validate-btn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            Validate Identifiers
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Validation summary metrics">
+      <article class="summary-card">
+        <span class="summary-label">Total</span>
+        <strong id="stat-total" class="summary-value">0</strong>
+      </article>
+      <article class="summary-card summary-card-valid">
+        <span class="summary-label">Valid Format</span>
+        <strong id="stat-valid" class="summary-value">0</strong>
+      </article>
+      <article class="summary-card summary-card-invalid">
+        <span class="summary-label">Invalid Format</span>
+        <strong id="stat-invalid" class="summary-value">0</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Companies (CIN)</span>
+        <strong id="stat-companies" class="summary-value">0</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">LLPs (LLPIN)</span>
+        <strong id="stat-llps" class="summary-value">0</strong>
+      </article>
+    </section>
+
+    <section class="card results-section" aria-labelledby="results-heading">
+      <div class="results-toolbar">
+        <div class="results-title-group">
+          <h2 id="results-heading" class="card-title">Validation Results</h2>
+          <span id="results-meta" class="results-meta" aria-live="polite"></span>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <label for="search-input" class="sr-only">Search results</label>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search identifier, state, year, error..."
+              disabled
+            />
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter results by status or entity">
+            <button type="button" class="filter-btn active" data-filter="all" disabled>All</button>
+            <button type="button" class="filter-btn" data-filter="valid" disabled>Valid</button>
+            <button type="button" class="filter-btn" data-filter="invalid" disabled>Invalid</button>
+            <button type="button" class="filter-btn" data-filter="company" disabled>Companies</button>
+            <button type="button" class="filter-btn" data-filter="llp" disabled>LLPs</button>
+          </div>
+
+          <div class="export-group">
+            <button type="button" id="copy-btn" class="btn btn-secondary" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-btn-label">Copy Results</span>
+            </button>
+            <button type="button" id="download-csv-btn" class="btn btn-secondary" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download CSV
+            </button>
+            <button type="button" id="download-invalid-btn" class="btn btn-secondary" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download Invalid
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="m9 15 2 2 4-4" />
+          </svg>
+        </div>
+        <h3 id="empty-state-title">No identifiers validated yet</h3>
+        <p id="empty-state-desc">
+          Paste one or more CINs or LLPINs above and click <strong>Validate Identifiers</strong>, or click <strong>Load Sample Data</strong> to inspect verified examples.
+        </p>
+      </div>
+
+      <div id="table-container" class="table-container" hidden>
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Original Identifier</th>
+              <th scope="col">Validity Status</th>
+              <th scope="col">Entity Type</th>
+              <th scope="col">Listing Status</th>
+              <th scope="col">State</th>
+              <th scope="col">Incorp. Year</th>
+              <th scope="col">Company Type</th>
+              <th scope="col">Industry Code</th>
+              <th scope="col">Reg. Number</th>
+              <th scope="col">Validation Errors</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="pagination-bar" class="pagination-bar" hidden>
+        <div class="pagination-info" id="pagination-info"></div>
+        <div class="pagination-controls">
+          <label for="page-size-select" class="sr-only">Rows per page</label>
+          <select id="page-size-select" class="page-size-select">
+            <option value="50">50 / page</option>
+            <option value="100" selected>100 / page</option>
+            <option value="500">500 / page</option>
+            <option value="all">Show All</option>
+          </select>
+          <button type="button" id="prev-page-btn" class="btn btn-secondary btn-sm">Previous</button>
+          <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
+          <button type="button" id="next-page-btn" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>FileSure CIN &amp; LLPIN Checker &bull; Pure client-side structural validation based on MCA India specifications.</p>
+      <p>Not affiliated with the Ministry of Corporate Affairs (MCA).</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
